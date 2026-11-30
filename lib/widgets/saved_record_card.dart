@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/saved_ticket_record.dart';
 import 'color_ball_row.dart';
+import 'lottery_mode_badge.dart';
 
 class SavedRecordCard extends StatelessWidget {
   const SavedRecordCard({
@@ -45,7 +46,13 @@ class SavedRecordCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('第${index + 1}组  ${group.displayText}'),
+                    Row(
+                      children: [
+                        Expanded(child: Text('第${index + 1}组  ${group.displayText}')),
+                        const SizedBox(width: 8),
+                        LotteryModeBadge(isCompound: group.isCompound),
+                      ],
+                    ),
                     const SizedBox(height: 6),
                     ColorBallRow(
                       type: record.type,

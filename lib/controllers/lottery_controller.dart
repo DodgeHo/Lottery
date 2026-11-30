@@ -40,6 +40,10 @@ class LotteryController extends ChangeNotifier {
   bool isLoading = false;
   bool isBootstrapping = true;
 
+  bool get isCurrentSelectionCompound =>
+      selectedMainNumbers.length > selectedType.mainCount ||
+      selectedSpecialNumbers.length > selectedType.specialCount;
+
   Future<void> _bootstrap() async {
     await _repository.initialize();
     await _reloadCachedState();
@@ -61,18 +65,14 @@ class LotteryController extends ChangeNotifier {
   void toggleMainNumber(int number) {
     _toggleSelection(
       numbers: selectedMainNumbers,
-      maxCount: selectedType.mainCount,
       number: number,
-      zoneName: '主号码',
     );
   }
 
   void toggleSpecialNumber(int number) {
     _toggleSelection(
       numbers: selectedSpecialNumbers,
-      maxCount: selectedType.specialCount,
       number: number,
-      zoneName: '特殊号码',
     );
   }
 
@@ -147,7 +147,8 @@ class LotteryController extends ChangeNotifier {
   void addCurrentGroup() {
     final currentGroup = _ticketFromSelectionsOrNull();
     if (currentGroup == null) {
-      errorMessage = '当前号码未选满，无法加入。';
+      errorMessage =
+          '主号码至少选择 ${selectedType.mainCount} 个，特殊号码至少选择 ${selectedType.specialCount} 个。';
       notifyListeners();
       return;
     }
@@ -354,18 +355,11 @@ class LotteryController extends ChangeNotifier {
 
   void _toggleSelection({
     required List<int> numbers,
-    required int maxCount,
     required int number,
-    required String zoneName,
   }) {
     if (numbers.contains(number)) {
       numbers.remove(number);
     } else {
-      if (numbers.length >= maxCount) {
-        errorMessage = '$zoneName最多选择 $maxCount 个。';
-        notifyListeners();
-        return;
-      }
       numbers.add(number);
       numbers.sort();
     }
@@ -375,8 +369,8 @@ class LotteryController extends ChangeNotifier {
   }
 
   LotteryTicket? _ticketFromSelectionsOrNull() {
-    if (selectedMainNumbers.length != selectedType.mainCount ||
-        selectedSpecialNumbers.length != selectedType.specialCount) {
+    if (selectedMainNumbers.length < selectedType.mainCount ||
+        selectedSpecialNumbers.length < selectedType.specialCount) {
       return null;
     }
 

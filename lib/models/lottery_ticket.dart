@@ -12,6 +12,9 @@ class LotteryTicket {
   final List<int> mainNumbers;
   final List<int> specialNumbers;
 
+  bool get isCompound =>
+      mainNumbers.length > type.mainCount || specialNumbers.length > type.specialCount;
+
   Map<String, dynamic> toMap() {
     return {
       'type': type.shortCode,

@@ -6,7 +6,7 @@ class NumberPickerBoard extends StatelessWidget {
     required this.title,
     required this.rangeEnd,
     required this.selectedNumbers,
-    required this.maxSelection,
+    required this.minimumSelection,
     required this.color,
     required this.onNumberTap,
     required this.helperText,
@@ -15,7 +15,7 @@ class NumberPickerBoard extends StatelessWidget {
   final String title;
   final int rangeEnd;
   final List<int> selectedNumbers;
-  final int maxSelection;
+  final int minimumSelection;
   final Color color;
   final ValueChanged<int> onNumberTap;
   final String helperText;
@@ -30,8 +30,13 @@ class NumberPickerBoard extends StatelessWidget {
             Text(title, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(width: 8),
             Text(
-              '${selectedNumbers.length}/$maxSelection',
-              style: Theme.of(context).textTheme.bodySmall,
+              '已选 ${selectedNumbers.length} · 至少 $minimumSelection 个',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: selectedNumbers.length >= minimumSelection
+                        ? Theme.of(context).colorScheme.primary
+                        : null,
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
           ],
         ),
@@ -45,6 +50,7 @@ class NumberPickerBoard extends StatelessWidget {
             final number = index + 1;
             final selected = selectedNumbers.contains(number);
             return _PickBall(
+              key: ValueKey<String>('number-$title-$number'),
               number: number,
               color: color,
               selected: selected,
@@ -59,6 +65,7 @@ class NumberPickerBoard extends StatelessWidget {
 
 class _PickBall extends StatelessWidget {
   const _PickBall({
+    super.key,
     required this.number,
     required this.color,
     required this.selected,

@@ -6,6 +6,7 @@ import 'package:camera/camera.dart';
 import 'controllers/lottery_controller.dart';
 import 'models/lottery_type.dart';
 import 'widgets/color_ball_row.dart';
+import 'widgets/lottery_mode_badge.dart';
 import 'widgets/number_picker_board.dart';
 import 'widgets/saved_record_card.dart';
 
@@ -186,28 +187,34 @@ class _EditorCard extends StatelessWidget {
               title: model.selectedType == LotteryType.doubleColorBall ? '红球区' : '前区',
               rangeEnd: model.selectedType.mainMax,
               selectedNumbers: previewMain,
-              maxSelection: model.selectedType.mainCount,
+              minimumSelection: model.selectedType.mainCount,
               color: model.selectedType == LotteryType.doubleColorBall
                   ? const Color(0xFFDB2B39)
                   : const Color(0xFFF18701),
               onNumberTap: model.toggleMainNumber,
-              helperText: '先选当前这一组主号码，再点“加入当前组”。',
+              helperText: '至少选择 ${model.selectedType.mainCount} 个，继续选择会自动进入复式。',
             ),
             const SizedBox(height: 12),
             NumberPickerBoard(
               title: model.selectedType == LotteryType.doubleColorBall ? '蓝球区' : '后区',
               rangeEnd: model.selectedType.specialMax,
               selectedNumbers: previewSpecial,
-              maxSelection: model.selectedType.specialCount,
+              minimumSelection: model.selectedType.specialCount,
               color: model.selectedType == LotteryType.doubleColorBall
                   ? const Color(0xFF1E5AA8)
                   : const Color(0xFF0A9396),
               onNumberTap: model.toggleSpecialNumber,
-              helperText: '选满后可加入当前票，单票最多 5 组。',
+              helperText: '至少选择 ${model.selectedType.specialCount} 个，复式号码仍作为 1 组加入。',
             ),
             if (previewMain.isNotEmpty || previewSpecial.isNotEmpty) ...[
               const SizedBox(height: 12),
-              const Text('当前正在编辑的这一组'),
+              Row(
+                children: [
+                  const Text('当前正在编辑的这一组'),
+                  const SizedBox(width: 8),
+                  LotteryModeBadge(isCompound: model.isCurrentSelectionCompound),
+                ],
+              ),
               const SizedBox(height: 8),
               ColorBallRow(
                 type: model.selectedType,
@@ -306,7 +313,13 @@ class _DraftGroupsSection extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('第 ${index + 1} 组  ${group.displayText}'),
+                        Row(
+                          children: [
+                            Expanded(child: Text('第 ${index + 1} 组  ${group.displayText}')),
+                            const SizedBox(width: 8),
+                            LotteryModeBadge(isCompound: group.isCompound),
+                          ],
+                        ),
                         const SizedBox(height: 8),
                         ColorBallRow(
                           type: group.type,
